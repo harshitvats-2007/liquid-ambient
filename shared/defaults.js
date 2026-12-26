@@ -183,6 +183,16 @@
     out.saturation = clamp(out.saturation, 0, 220);
     out.contentOpacity = clamp(out.contentOpacity, 40, 100);
     out.updateRepo = String(out.updateRepo || "").trim().slice(0, 120);
+    // Migrate stale placeholder links saved by earlier installs
+    if (!out.supportUrl || /buymeacoffee\.com\/yourname/i.test(out.supportUrl)) {
+      out.supportUrl = DEFAULT_SETTINGS.supportUrl;
+    }
+    if (!out.feedbackUrl || /github\.com\/yourname\//i.test(out.feedbackUrl)) {
+      out.feedbackUrl = DEFAULT_SETTINGS.feedbackUrl;
+    }
+    if (!out.updateRepo || /your-username|yourname/i.test(out.updateRepo)) {
+      out.updateRepo = DEFAULT_SETTINGS.updateRepo;
+    }
     return out;
   }
 
