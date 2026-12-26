@@ -84,11 +84,11 @@
 
     // Optional GitHub Releases update checker (runs only if repo is set)
     checkUpdates: true,
-    updateRepo: "",           // e.g. "your-username/liquid-ambient"
+    updateRepo: "harshitvats-2007/liquid-ambient",
 
-    // Developer support & feedback links (edit these to your real URLs)
+    // Developer support & feedback links
     supportUrl: "https://buymeacoffee.com/yourname",
-    feedbackUrl: "https://github.com/yourname/liquid-ambient/issues/new"
+    feedbackUrl: "https://github.com/harshitvats-2007/liquid-ambient/issues/new"
   };
 
   const PRESETS = {
