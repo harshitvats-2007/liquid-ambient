@@ -1,0 +1,1156 @@
+/* ==========================================================================
+   Liquid Ambient v2.0 — Full-Viewport Video Ambient + Pure Liquid UI
+   STRICT RULE: ZERO frosted glass, ZERO backdrop blur, ZERO filter blur,
+   and NO floating cursor bubble.
+   Supports YouTube Watch, YouTube Shorts, and Universal HTML5 Video sites.
+   ========================================================================== */
+
+:root {
+  --la-rim-opacity: 0.85;
+  --la-chroma: 0.48;
+  --la-content-opacity: 0.96;
+  --la-video-brightness: 1;
+  --la-video-contrast: 1;
+  --la-video-saturation: 1.08;
+  --la-video-scale: 1;
+  --la-auto-scrim: 0;
+  --la-text-shadow-a: 0.65;
+}
+
+/* ---------- Full-Viewport Ambient Background Layer ---------- */
+.la-ambient-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  transition: opacity 0.35s ease;
+}
+
+.la-ambient-host.la-in-fullscreen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.la-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+  will-change: opacity, clip-path;
+  transition: opacity 0.35s ease;
+}
+
+/* Keep YouTube player layers properly ordered & TRANSPARENT so ambient glow
+   shines directly into top/bottom/side bars in ALL modes including Fullscreen */
+html.la-active #movie_player,
+html.la-active #movie_player.ytp-fullscreen,
+html.la-active #movie_player:fullscreen,
+html.la-active .html5-video-player,
+html.la-active ytd-watch-flexy:fullscreen,
+html.la-active ytd-watch-flexy[fullscreen] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html.la-active #movie_player .html5-video-container {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Soften YouTube's dark top/bottom control gradients so bar ambient glow is vivid */
+html.la-active #movie_player .ytp-gradient-top,
+html.la-active #movie_player .ytp-gradient-bottom {
+  opacity: 0.35 !important;
+  z-index: 2 !important;
+}
+
+html.la-active #movie_player .ytp-chrome-bottom,
+html.la-active #movie_player .ytp-chrome-top,
+html.la-active #movie_player .ytp-overlays-container,
+html.la-active #movie_player .ytp-caption-window-container {
+  z-index: 3 !important;
+}
+
+/* Auto-contrast veil on bright video scenes (pure alpha, zero blur!) */
+.la-contrast-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: rgba(2, 6, 14, var(--la-auto-scrim));
+  transition: background 0.3s ease;
+}
+
+/* ---------- Make ALL YouTube Watch, Shorts, Home & Browse Backgrounds Transparent ---------- */
+html.la-active,
+html.la-home-active {
+  background: #03060c !important;
+  --yt-spec-base-background: transparent !important;
+  --yt-spec-raised-background: rgba(255, 255, 255, 0.03) !important;
+  --yt-spec-general-background-a: transparent !important;
+  --yt-spec-general-background-b: transparent !important;
+  --yt-spec-general-background-c: transparent !important;
+  --yt-spec-brand-background-solid: transparent !important;
+  --yt-spec-brand-background-primary: transparent !important;
+  --yt-spec-brand-background-secondary: rgba(255, 255, 255, 0.03) !important;
+  --yt-spec-additive-background: rgba(255, 255, 255, 0.06) !important;
+  --yt-spec-badge-chip-background: rgba(255, 255, 255, 0.06) !important;
+  --yt-spec-menu-background: rgba(8, 14, 24, 0.45) !important;
+  --yt-spec-static-brand-black: transparent !important;
+}
+
+/* Living Pure Optical Liquid Home/Browse Background (zero frost, zero blur) */
+.la-home-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  display: none;
+  background:
+    radial-gradient(60% 52% at 18% 16%, rgba(var(--la-hover-r1, 0), var(--la-hover-g1, 210), var(--la-hover-b1, 255), 0.24) 0%, transparent 70%),
+    radial-gradient(58% 50% at 82% 24%, rgba(var(--la-hover-r2, 255), var(--la-hover-g2, 44), var(--la-hover-b2, 245), 0.20) 0%, transparent 72%),
+    radial-gradient(68% 54% at 50% 88%, rgba(var(--la-hover-r1, 0), var(--la-hover-g1, 180), var(--la-hover-b1, 255), 0.16) 0%, transparent 75%),
+    linear-gradient(155deg, #040812 0%, #070d1c 48%, #0a0718 100%);
+  transition: background 0.55s ease;
+}
+
+html.la-home-active .la-home-bg {
+  display: block;
+}
+
+.la-home-caustics {
+  position: absolute;
+  inset: -12%;
+  opacity: 0.42;
+  background:
+    repeating-conic-gradient(
+      from 15deg at 28% 22%,
+      rgba(0, 240, 255, 0.08) 0deg,
+      transparent 16deg,
+      rgba(255, 44, 245, 0.06) 32deg,
+      transparent 48deg
+    ),
+    repeating-linear-gradient(
+      118deg,
+      transparent 0px,
+      transparent 64px,
+      rgba(255, 255, 255, 0.025) 65px,
+      rgba(0, 240, 255, 0.04) 68px,
+      transparent 72px
+    );
+  will-change: transform;
+  animation: laHomeDrift 26s ease-in-out infinite alternate;
+}
+
+@keyframes laHomeDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+  100% { transform: translate3d(-1.5%, 2%, 0) scale(1.02); }
+}
+
+html.la-active body,
+html.la-home-active body,
+html.la-active ytd-app,
+html.la-home-active ytd-app,
+html.la-active #content,
+html.la-home-active #content,
+html.la-active #page-manager,
+html.la-home-active #page-manager,
+html.la-home-active ytd-browse,
+html.la-home-active ytd-two-column-browse-results-renderer,
+html.la-home-active ytd-rich-grid-renderer,
+html.la-home-active ytd-search,
+html.la-active ytd-watch-flexy,
+html.la-active ytd-shorts,
+html.la-active ytd-shorts #shorts-container,
+html.la-active ytd-shorts #shorts-inner-container,
+html.la-active ytd-shorts #shorts-inner-container > *,
+html.la-active ytd-shorts ytd-reel-video-renderer,
+html.la-active ytd-shorts ytd-reel-video-renderer > *,
+html.la-active ytd-shorts #reel-video-renderer,
+html.la-active ytd-shorts .reel-video-in-sequence,
+html.la-active ytd-shorts .reel-video-in-sequence-new,
+html.la-active ytd-shorts .reel-video-in-sequence-thumbnail,
+html.la-active ytd-shorts #player-container,
+html.la-active ytd-shorts .player-wrapper,
+html.la-active ytd-shorts #reel-player,
+html.la-active ytd-shorts #shorts-player,
+html.la-active ytd-shorts .player-container,
+html.la-active ytd-shorts ytd-player,
+html.la-active ytd-shorts #short-video-container,
+html.la-active ytd-shorts ytd-reel-player-overlay-renderer,
+html.la-active ytd-shorts #overlay,
+html.la-active ytd-shorts .overlay,
+html.la-active ytd-shorts #scrim,
+html.la-active ytd-shorts #background,
+html.la-active ytd-shorts .background-container,
+html.la-active ytd-shorts .anchored-panel,
+html.la-active ytd-shorts #metapanel,
+html.la-active ytd-shorts #actions,
+html.la-active ytd-shorts .navigation-container,
+html.la-active ytd-shorts .reel-player-overlay-main-content,
+html.la-active ytd-shorts .metadata-container,
+html.la-active ytd-shorts ytd-reel-player-header-renderer,
+html.la-active ytd-shorts #shorts-player-controls,
+html.la-active ytd-shorts ytd-shorts-player-controls,
+html.la-active ytd-shorts .ytPlayerOverlayVideoDetailsRenderer,
+html.la-active ytd-shorts .reel-player-overlay-actions,
+html.la-active ytd-shorts .yt-spec-touch-feedback-shape,
+html.la-active ytd-guide-renderer,
+html.la-home-active ytd-guide-renderer,
+html.la-active #guide,
+html.la-home-active #guide,
+html.la-active #guide-content,
+html.la-home-active #guide-content,
+html.la-active #guide-inner-content,
+html.la-home-active #guide-inner-content,
+html.la-active #guide-wrapper,
+html.la-home-active #guide-wrapper,
+html.la-active tp-yt-app-drawer,
+html.la-home-active tp-yt-app-drawer,
+html.la-active tp-yt-app-drawer #contentContainer,
+html.la-home-active tp-yt-app-drawer #contentContainer,
+html.la-active ytd-mini-guide-renderer,
+html.la-home-active ytd-mini-guide-renderer,
+html.la-active #header.ytd-rich-grid-renderer,
+html.la-home-active #header.ytd-rich-grid-renderer,
+html.la-home-active ytd-feed-filter-chip-bar-renderer,
+html.la-home-active #chips-wrapper,
+html.la-home-active #left-arrow,
+html.la-home-active #right-arrow,
+html.la-home-active #left-arrow-button,
+html.la-home-active #right-arrow-button,
+html.la-active ytd-watch-flexy #columns,
+html.la-active ytd-watch-flexy #primary,
+html.la-active ytd-watch-flexy #primary-inner,
+html.la-active ytd-watch-flexy #secondary,
+html.la-active ytd-watch-flexy #secondary-inner,
+html.la-active ytd-watch-flexy #below,
+html.la-active ytd-watch-flexy #related,
+html.la-active ytd-watch-flexy #comments,
+html.la-active ytd-watch-flexy #player,
+html.la-active ytd-watch-flexy #player-container-outer,
+html.la-active ytd-watch-flexy #player-container-inner,
+html.la-active ytd-watch-flexy #player-container,
+html.la-active ytd-watch-flexy #full-bleed-container,
+html.la-active ytd-watch-flexy #player-full-bleed-container,
+html.la-active ytd-watch-flexy #player-theater-container,
+html.la-active ytd-watch-flexy #movie_player,
+html.la-active #masthead-container,
+html.la-home-active #masthead-container,
+html.la-active ytd-masthead #background,
+html.la-home-active ytd-masthead #background,
+html.la-active ytd-watch-metadata,
+html.la-active ytd-comments,
+html.la-active ytd-item-section-renderer,
+html.la-active #chat-container,
+html.la-active yt-live-chat-renderer {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html.la-active ytd-app,
+html.la-home-active ytd-app {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Remove dark vignette/scrim box edges inside Shorts sequence wrapper */
+html.la-active ytd-shorts #scrim,
+html.la-active ytd-shorts .reel-video-in-sequence-new::before,
+html.la-active ytd-shorts .reel-video-in-sequence-new::after,
+html.la-active ytd-shorts ytd-reel-video-renderer::before,
+html.la-active ytd-shorts ytd-reel-video-renderer::after {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+/* Keep Shorts Subscribe button text crisp on transparent liquid pill */
+html.la-active ytd-shorts #subscribe-button button,
+html.la-active ytd-shorts #subscribe-button .yt-spec-button-shape-next__button-text-content,
+html.la-active ytd-shorts yt-subscribe-button-view-model button {
+  color: #f4fbff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+html.la-active ytd-shorts yt-subscribe-button-view-model button {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(0, 240, 255, 0.08)) !important;
+  backdrop-filter: url(#la-refract-pill) !important;
+  -webkit-backdrop-filter: url(#la-refract-pill) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    -0.8px 0 0 rgba(0, 240, 255, 0.52),
+    0.8px 0 0 rgba(255, 44, 245, 0.48) !important;
+}
+
+/* Universal HTML5 site transparency when enabled on non-YouTube sites */
+html.la-generic-active,
+html.la-generic-active body {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html.la-generic-active .la-ambient-host {
+  z-index: 0 !important;
+}
+
+/* Disable YouTube's built-in blurred ambient glow & Shorts cinematic/backdrop canvases */
+html.la-active #cinematics,
+html.la-active #cinematics-container,
+html.la-active #cinematics-full-bleed-container,
+html.la-active ytd-watch-flexy #cinematics,
+html.la-active ytd-shorts [id*="cinematic"],
+html.la-active ytd-shorts [class*="cinematic"],
+html.la-active ytd-shorts [class*="ambient"],
+html.la-active ytd-shorts [id*="scrim"],
+html.la-active ytd-shorts [class*="scrim"],
+html.la-active ytd-shorts canvas {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.la-killed-bg,
+.la-killed-bg::before,
+.la-killed-bg::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html.la-active #movie_player,
+html.la-active #movie_player.ytp-fullscreen,
+html.la-active #movie_player:fullscreen {
+  border-radius: 14px;
+  overflow: hidden !important;
+}
+
+html.la-active #movie_player.ytp-fullscreen,
+html.la-active #movie_player:fullscreen {
+  border-radius: 0 !important;
+}
+
+html.la-active #movie_player video.html5-main-video,
+html.la-active #movie_player.ytp-fullscreen video.html5-main-video,
+html.la-active #movie_player:fullscreen video.html5-main-video,
+html.la-active ytd-shorts video.html5-main-video {
+  filter:
+    brightness(var(--la-video-brightness))
+    contrast(var(--la-video-contrast))
+    saturate(var(--la-video-saturation));
+  transform-origin: center center !important;
+  transform: var(--la-video-transform, none) !important;
+  clip-path: var(--la-video-clip, none) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html.la-video-shadow #movie_player {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    -1.2px -1px 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.72)),
+    1.2px 1px 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.68)),
+    0 24px 64px rgba(0, 0, 0, 0.52) !important;
+}
+
+/* ---------- Pure Transparent Liquid Theme on YouTube Surfaces (ZERO FROST) ---------- */
+html.la-liquid-ui.la-liquid-header ytd-masthead #container,
+html.la-liquid-ui.la-liquid-header ytd-masthead,
+html.la-home-active ytd-masthead #container,
+html.la-home-active ytd-masthead {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.068) 0%,
+    rgba(255, 255, 255, 0.012) 65%,
+    rgba(0, 240, 255, 0.025) 100%
+  ) !important;
+  backdrop-filter: url(#la-refract-header) !important;
+  -webkit-backdrop-filter: url(#la-refract-header) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--la-rim-opacity) * 0.5)),
+    inset 0 -1px 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.4)),
+    0 1px 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.3)) !important;
+}
+
+/* Transparent optical sidebar border */
+html.la-active ytd-guide-renderer,
+html.la-home-active ytd-guide-renderer {
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset -1px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.24)) !important;
+}
+
+/* Active & hover sidebar items as crisp liquid pills */
+html.la-home-active ytd-guide-entry-renderer[active] tp-yt-paper-item,
+html.la-active ytd-guide-entry-renderer[active] tp-yt-paper-item,
+html.la-home-active ytd-guide-entry-renderer:hover tp-yt-paper-item,
+html.la-active ytd-guide-entry-renderer:hover tp-yt-paper-item {
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(0, 240, 255, 0.04)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    -0.6px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.32)),
+    0.6px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.28)) !important;
+}
+
+/* Home Filter Chips Bar (transparent liquid pills!) */
+html.la-home-active yt-chip-cloud-chip-renderer,
+html.la-liquid-ui yt-chip-cloud-chip-renderer {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.015)) !important;
+  backdrop-filter: url(#la-refract-pill) !important;
+  -webkit-backdrop-filter: url(#la-refract-pill) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    -0.6px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.32)),
+    0.6px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.28)) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease !important;
+}
+
+html.la-home-active yt-chip-cloud-chip-renderer[selected],
+html.la-home-active yt-chip-cloud-chip-renderer:hover {
+  border-color: rgba(110, 245, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    -1px 0 8px rgba(0, 240, 255, 0.4),
+    1px 0 8px rgba(255, 44, 245, 0.32) !important;
+  transform: translateY(-1px);
+}
+
+/* Home Video & Shorts Cards — Pure Liquid Specular Rim + Chromatic Hover Glow */
+html.la-home-active ytd-rich-item-renderer ytd-thumbnail a#thumbnail,
+html.la-home-active ytd-rich-item-renderer .yt-thumbnail-view-model,
+html.la-home-active ytd-reel-item-renderer ytd-thumbnail,
+html.la-home-active ytm-shorts-lockup-view-model .shortsLockupViewModelHostThumbnailContainer {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 10px 26px rgba(0, 0, 0, 0.28) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+html.la-home-active ytd-rich-item-renderer:hover ytd-thumbnail a#thumbnail,
+html.la-home-active ytd-rich-item-renderer:hover .yt-thumbnail-view-model,
+html.la-home-active ytm-shorts-lockup-view-model:hover .shortsLockupViewModelHostThumbnailContainer {
+  transform: translateY(-3px) scale(1.015) !important;
+  border-color: rgba(110, 245, 255, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    -2px -1px 16px rgba(0, 240, 255, 0.36),
+    2px 1px 16px rgba(255, 44, 245, 0.32),
+    0 16px 36px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Shorts Watch Player — Pure Liquid Floating Video Frame & Action Pills */
+html.la-active ytd-shorts #shorts-player,
+html.la-active ytd-shorts .player-container.ytd-reel-video-renderer,
+html.la-active ytd-shorts #short-video-container {
+  border-radius: 18px !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    -1.5px -1px 14px rgba(0, 240, 255, calc(var(--la-chroma) * 0.65)),
+    1.5px 1px 14px rgba(255, 44, 245, calc(var(--la-chroma) * 0.58)),
+    0 22px 58px rgba(0, 0, 0, 0.48) !important;
+}
+
+html.la-active ytd-shorts #actions button,
+html.la-active ytd-shorts ytd-button-renderer button,
+html.la-active ytd-shorts .navigation-button button,
+html.la-active ytd-shorts #subscribe-button button {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02)) !important;
+  backdrop-filter: url(#la-refract-pill) !important;
+  -webkit-backdrop-filter: url(#la-refract-pill) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    -0.8px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.48)),
+    0.8px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.45)) !important;
+}
+
+/* Search bar & top action buttons across Home, Watch, Shorts */
+html.la-home-active .yt-spec-button-shape-next--tonal,
+html.la-home-active #search-form #container,
+html.la-home-active ytd-searchbox[has-focus] #container,
+html.la-home-active .ytSearchboxComponentInputBox,
+html.la-liquid-ui .yt-spec-button-shape-next--tonal,
+html.la-liquid-ui #search-form #container,
+html.la-liquid-ui ytd-searchbox[has-focus] #container,
+html.la-liquid-ui .ytSearchboxComponentInputBox {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  ) !important;
+  backdrop-filter: url(#la-refract-pill) !important;
+  -webkit-backdrop-filter: url(#la-refract-pill) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--la-rim-opacity) * 0.5)),
+    -0.6px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.38)),
+    0.6px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.35)) !important;
+}
+
+html.la-liquid-ui ytd-watch-metadata #description,
+html.la-liquid-ui ytd-engagement-panel-section-list-renderer,
+html.la-liquid-ui #teaser-carousel,
+html.la-liquid-ui ytd-live-chat-frame {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.012) 55%,
+    rgba(0, 240, 255, 0.025) 100%
+  ) !important;
+  backdrop-filter: url(#la-refract-panel) !important;
+  -webkit-backdrop-filter: url(#la-refract-panel) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--la-rim-opacity) * 0.55)),
+    inset 0 -10px 18px -12px rgba(0, 240, 255, 0.2),
+    -0.8px -0.4px 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.42)),
+    0.8px 0.4px 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.38)) !important;
+}
+
+html.la-liquid-ui ytd-compact-video-renderer:hover,
+html.la-liquid-ui yt-lockup-view-model:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(0, 240, 255, 0.025) 100%
+  ) !important;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    -0.7px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.35)),
+    0.7px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.32));
+}
+
+/* Auto-contrast readable text shadows (adapts to video scene luminance) */
+html.la-active ytd-watch-flexy h1,
+html.la-active ytd-watch-flexy #title,
+html.la-active ytd-watch-flexy #video-title,
+html.la-active ytd-watch-flexy #channel-name,
+html.la-active ytd-watch-flexy #content-text,
+html.la-active ytd-watch-flexy #description-inline-expander,
+html.la-active ytd-shorts h2 {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, var(--la-text-shadow-a));
+}
+
+html.la-active[data-la-tone="bright"] ytd-watch-flexy #below,
+html.la-active[data-la-tone="bright"] ytd-watch-flexy #secondary {
+  color: #f6fcff;
+}
+
+/* Page content opacity & optional theater declutter */
+html.la-active ytd-watch-flexy #below,
+html.la-active ytd-watch-flexy #secondary {
+  opacity: var(--la-content-opacity);
+  transition: opacity 0.25s ease;
+}
+
+html.la-hide-theater-side ytd-watch-flexy[theater] #secondary,
+html.la-hide-theater-side ytd-watch-flexy[theater] #below {
+  opacity: 0.14;
+}
+html.la-hide-theater-side ytd-watch-flexy[theater] #secondary:hover,
+html.la-hide-theater-side ytd-watch-flexy[theater] #below:hover {
+  opacity: 0.98;
+}
+
+/* Minimal Scrollbars */
+html.la-hide-scrollbars::-webkit-scrollbar,
+html.la-hide-scrollbars body::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ---------- Before / After Split Compare Divider ---------- */
+.la-split-divider {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  z-index: 2147483643;
+  cursor: ew-resize;
+  background: linear-gradient(180deg, #00f0ff, #ffffff, #ff2cf5);
+  box-shadow:
+    -2px 0 12px rgba(0, 240, 255, 0.72),
+    2px 0 12px rgba(255, 44, 245, 0.68);
+}
+
+.la-split-divider.la-hidden {
+  display: none;
+}
+
+.la-split-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f4fbff;
+  background: rgba(6, 14, 24, 0.35);
+  backdrop-filter: url(#la-refract-pill);
+  -webkit-backdrop-filter: url(#la-refract-pill);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    -1.2px 0 0 rgba(0, 240, 255, 0.75),
+    1.2px 0 0 rgba(255, 44, 245, 0.72);
+  user-select: none;
+}
+
+.la-split-tag {
+  position: absolute;
+  top: 72px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f4fbff;
+  pointer-events: none;
+  background: rgba(6, 14, 24, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+
+.la-split-tag-l { right: 12px; }
+.la-split-tag-r { left: 12px; }
+
+/* ---------- Pure Liquid In-Page Settings Panel (ZERO FROST) ---------- */
+.la-panel {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  width: 364px;
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  z-index: 2147483645;
+  color: #f4fbff;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(10, 18, 30, 0.22) 45%,
+    rgba(0, 18, 30, 0.26) 100%
+  );
+  backdrop-filter: url(#la-refract-panel);
+  -webkit-backdrop-filter: url(#la-refract-panel);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, calc(var(--la-rim-opacity) * 0.85)),
+    inset 1.5px 0 0 rgba(255, 255, 255, calc(var(--la-rim-opacity) * 0.32)),
+    inset 0 -18px 26px -12px rgba(0, 232, 255, 0.18),
+    -1.2px -0.6px 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.65)),
+    1.2px 0.6px 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.62)),
+    0 20px 55px rgba(0, 0, 0, 0.45);
+  transform-origin: top right;
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.la-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--la-hx, 22%) var(--la-hy, 12%),
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(120, 245, 255, 0.06) 28%,
+    transparent 58%
+  );
+  mix-blend-mode: screen;
+}
+
+.la-panel.la-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(18px, -10px, 0) scale(0.94, 0.98);
+}
+
+.la-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 15px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: grab;
+  position: relative;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+.la-panel-header:active {
+  cursor: grabbing;
+}
+
+.la-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.la-brand-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, #52f2ff 45%, #ff2cf5 100%);
+  box-shadow:
+    -1px 0 6px rgba(0, 240, 255, 0.8),
+    1px 0 6px rgba(255, 44, 245, 0.75);
+}
+
+.la-brand-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.la-brand-sub {
+  font-size: 10px;
+  opacity: 0.84;
+  color: #a6f3ff;
+}
+
+.la-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.la-btn,
+.la-tab,
+.la-preset {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: url(#la-refract-pill);
+  -webkit-backdrop-filter: url(#la-refract-pill);
+  color: #f4fbff;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    -0.8px 0 0 rgba(0, 240, 255, calc(var(--la-chroma) * 0.55)),
+    0.8px 0 0 rgba(255, 44, 245, calc(var(--la-chroma) * 0.5));
+  transform: translate3d(var(--la-el-tx, 0px), var(--la-el-ty, 0px), 0)
+             scale(var(--la-el-sx, 1), var(--la-el-sy, 1));
+  will-change: transform;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.la-btn:hover,
+.la-tab:hover,
+.la-preset:hover {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: radial-gradient(
+    circle at var(--la-hx, 50%) var(--la-hy, 30%),
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(0, 240, 255, 0.12) 55%,
+    rgba(255, 44, 245, 0.08) 100%
+  );
+}
+
+.la-btn.is-on,
+.la-tab.is-active,
+.la-preset.is-active {
+  border-color: rgba(110, 245, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -8px 14px -8px rgba(0, 240, 255, 0.45),
+    -1px 0 8px rgba(0, 240, 255, 0.4),
+    1px 0 8px rgba(255, 44, 245, 0.35);
+}
+
+.la-close-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.la-update-banner {
+  margin: 8px 14px 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: #e8fcff;
+  border: 1px solid rgba(0, 240, 255, 0.65);
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(255, 44, 245, 0.14));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.la-update-banner.la-hidden { display: none; }
+.la-update-banner a { color: #8af4ff; font-weight: 700; text-decoration: none; }
+
+.la-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 10px 14px 6px;
+}
+
+.la-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px 14px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.la-tab {
+  padding: 5px 4px;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.la-panel-body {
+  padding: 10px 14px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.la-panel-body::-webkit-scrollbar { width: 4px; }
+.la-panel-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.55), rgba(255, 44, 245, 0.45));
+  border-radius: 999px;
+}
+
+.la-section { display: flex; flex-direction: column; gap: 8px; }
+
+.la-group-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(168, 245, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  margin-top: 2px;
+}
+
+.la-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.la-row-inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.la-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.la-val {
+  font-variant-numeric: tabular-nums;
+  color: #9df4ff;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.la-text-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  padding: 6px 9px;
+  color: #f4fbff;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+.la-text-input:focus {
+  border-color: rgba(0, 240, 255, 0.72);
+}
+
+.la-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 240, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 44, 245, 0.32) 100%
+  );
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.la-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(130, 245, 255, 0.45) 48%,
+    rgba(255, 44, 245, 0.25) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    -1px 0 5px rgba(0, 240, 255, 0.72),
+    1px 0 5px rgba(255, 44, 245, 0.65);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.la-slider::-webkit-slider-thumb:hover { transform: scale(1.22, 0.9); }
+
+.la-switch { position: relative; width: 38px; height: 20px; flex-shrink: 0; }
+.la-switch input { opacity: 0; width: 0; height: 0; }
+.la-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: all 0.2s ease;
+}
+.la-switch-track::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, rgba(210, 245, 255, 0.45) 75%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: -1px 0 4px rgba(0, 240, 255, 0.45), 1px 0 4px rgba(255, 44, 245, 0.38);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.la-switch input:checked + .la-switch-track {
+  border-color: rgba(80, 245, 255, 0.88);
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.25), rgba(255, 44, 245, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), -1px 0 8px rgba(0, 240, 255, 0.35), 1px 0 8px rgba(255, 44, 245, 0.3);
+}
+.la-switch input:checked + .la-switch-track::before {
+  transform: translateX(18px) scale(1.06, 0.94);
+}
+
+.la-mode-grid,
+.la-actions-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.la-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.la-hotkeys-list {
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: rgba(226, 249, 255, 0.9);
+}
+.la-hotkeys-list kbd {
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  font-family: "Cascadia Code", monospace;
+  font-size: 10px;
+}
+
+.la-ytp-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.9;
+  vertical-align: top;
+}
+.la-ytp-btn:hover { opacity: 1; }
+.la-ytp-btn svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(-0.6px 0 0 rgba(0, 240, 255, 0.7)) drop-shadow(0.6px 0 0 rgba(255, 44, 245, 0.7));
+}
+
+.la-stats-hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2147483644;
+  padding: 7px 12px;
+  border-radius: 14px;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #e8fcff;
+  pointer-events: none;
+  background: rgba(10, 18, 28, 0.28);
+  backdrop-filter: url(#la-refract-pill);
+  -webkit-backdrop-filter: url(#la-refract-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    -1px 0 0 rgba(0, 240, 255, 0.55),
+    1px 0 0 rgba(255, 44, 245, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.la-stats-hud.la-hidden { display: none; }
+
+.la-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f4fbff;
+  z-index: 2147483646;
+  pointer-events: none;
+  background: rgba(8, 16, 28, 0.3);
+  backdrop-filter: url(#la-refract-pill);
+  -webkit-backdrop-filter: url(#la-refract-pill);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    -1px 0 0 rgba(0, 240, 255, 0.65),
+    1px 0 0 rgba(255, 44, 245, 0.62);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+}
+
+/* ---------- Support & Feedback Bar (In-Page Panel) ---------- */
+.la-panel-footer {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 7px;
+  padding: 9px 14px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.la-bmc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  border-color: rgba(255, 221, 90, 0.65) !important;
+  background: linear-gradient(135deg, rgba(255, 221, 68, 0.2), rgba(255, 165, 0, 0.08)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 190, 0.8),
+    -0.8px 0 10px rgba(255, 210, 60, 0.28),
+    0.8px 0 10px rgba(255, 140, 40, 0.22) !important;
+}
+
+.la-bmc-btn:hover {
+  border-color: rgba(255, 230, 120, 0.92) !important;
+  background: linear-gradient(135deg, rgba(255, 221, 68, 0.3), rgba(255, 165, 0, 0.14)) !important;
+}
+
+.la-feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.la-textarea {
+  width: 100%;
+  min-height: 62px;
+  resize: vertical;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  padding: 6px 9px;
+  color: #f4fbff;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+
+.la-textarea:focus {
+  border-color: rgba(0, 240, 255, 0.7);
+}
+
+.la-fb-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}

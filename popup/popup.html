@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liquid Ambient</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="lp-optics-stage" aria-hidden="true">
+      <div class="lp-grid"></div>
+      <div class="lp-orb lp-orb-cyan"></div>
+      <div class="lp-orb lp-orb-magenta"></div>
+      <div class="lp-streak lp-streak-1"></div>
+      <div class="lp-streak lp-streak-2"></div>
+    </div>
+
+    <main class="lp-shell" id="lpShell">
+      <header class="lp-header">
+        <div class="lp-brand">
+          <div class="lp-drop-badge"></div>
+          <div>
+            <h1>Liquid Ambient</h1>
+            <p>Ambient light for YouTube</p>
+          </div>
+        </div>
+        <button type="button" id="powerBtn" class="lp-pill lp-power">ON</button>
+      </header>
+
+      <section class="lp-modes" id="opticalModeBar">
+        <button type="button" class="lp-pill lp-optmode" data-mode="full">Full Page</button>
+        <button type="button" class="lp-pill lp-optmode" data-mode="halo">Halo</button>
+        <button type="button" class="lp-pill lp-optmode" data-mode="horizon">Horizon</button>
+      </section>
+
+      <section class="lp-presets" id="presetBar"></section>
+
+      <section class="lp-card lp-controls">
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Glass IOR</span><span class="lp-val" id="val-ior">1.38</span></div>
+          <input id="sl-ior" class="lp-slider" type="range" min="1.33" max="1.50" step="0.01" />
+        </div>
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Brightness</span><span class="lp-val" id="val-intensity">96%</span></div>
+          <input id="sl-intensity" class="lp-slider" type="range" min="0.2" max="1.5" step="0.02" />
+        </div>
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Spread</span><span class="lp-val" id="val-spread">260px</span></div>
+          <input id="sl-spread" class="lp-slider" type="range" min="60" max="360" step="5" />
+        </div>
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Refraction</span><span class="lp-val" id="val-refractionScale">16px</span></div>
+          <input id="sl-refractionScale" class="lp-slider" type="range" min="0" max="44" step="1" />
+        </div>
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Color Fringe</span><span class="lp-val" id="val-chromaticSplit">0.48</span></div>
+          <input id="sl-chromaticSplit" class="lp-slider" type="range" min="0" max="1.5" step="0.02" />
+        </div>
+        <div class="lp-slider-row">
+          <div class="lp-row-head"><span>Caustics</span><span class="lp-val" id="val-caustics">34%</span></div>
+          <input id="sl-caustics" class="lp-slider" type="range" min="0" max="1.2" step="0.02" />
+        </div>
+      </section>
+
+      <section class="lp-card lp-toggles">
+        <label class="lp-toggle-item">
+          <span>Auto Contrast</span>
+          <input type="checkbox" id="tg-autoContrast" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Audio Sync</span>
+          <input type="checkbox" id="tg-audioReactive" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Flash Guard</span>
+          <input type="checkbox" id="tg-flashProtection" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Scroll Dim</span>
+          <input type="checkbox" id="tg-scrollReadingMode" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Split View</span>
+          <input type="checkbox" id="tg-splitCompare" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Black Bars</span>
+          <input type="checkbox" id="tg-removeBars" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Shorts</span>
+          <input type="checkbox" id="tg-enableShorts" />
+          <span class="lp-switch"></span>
+        </label>
+        <label class="lp-toggle-item">
+          <span>Stats</span>
+          <input type="checkbox" id="tg-showStats" />
+          <span class="lp-switch"></span>
+        </label>
+      </section>
+
+      <footer class="lp-footer">
+        <button type="button" id="siteBtn" class="lp-pill lp-cta lp-site-btn lp-hidden"></button>
+        <button type="button" id="openPanelBtn" class="lp-pill lp-cta">
+          Open Controls (Alt+L)
+        </button>
+        <div class="lp-support-row">
+          <a id="bmcBtn" class="lp-pill lp-bmc-btn" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
+          <a id="feedbackBtn" class="lp-pill lp-feedback-btn" target="_blank" rel="noopener noreferrer">Feedback</a>
+        </div>
+      </footer>
+    </main>
+
+    <script src="../shared/defaults.js"></script>
+    <script src="../content/liquid-filters.js"></script>
+    <script src="../content/physics.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
