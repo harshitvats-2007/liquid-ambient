@@ -87,7 +87,7 @@
     updateRepo: "harshitvats-2007/liquid-ambient",
 
     // Developer support & feedback links
-    supportUrl: "https://buymeacoffee.com/yourname",
+    supportUrl: "https://buymeacoffee.com/harshitvats",
     feedbackUrl: "https://github.com/harshitvats-2007/liquid-ambient/issues/new"
   };
 

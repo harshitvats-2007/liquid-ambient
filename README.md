@@ -18,7 +18,7 @@ Transparent liquid ambient lighting for **YouTube**, **Shorts**, and HTML5 video
 
 ## Support & Feedback
 Before publishing, update your links in [shared/defaults.js](shared/defaults.js):
-- `supportUrl`: your Buy Me a Coffee page (`https://buymeacoffee.com/yourname`)
+- `supportUrl`: your Buy Me a Coffee page (`https://buymeacoffee.com/harshitvats`)
 - `feedbackUrl`: your GitHub Issues or feedback form URL
 
 ## Privacy
