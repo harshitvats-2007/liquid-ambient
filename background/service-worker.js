@@ -1,7 +1,9 @@
 /* global chrome, importScripts, LiquidAmbientShared */
 "use strict";
 
-importScripts("../shared/defaults.js");
+if (typeof importScripts === "function") {
+  importScripts("../shared/defaults.js");
+}
 
 const { DEFAULT_SETTINGS, STORAGE_KEY, mergeSettings } = LiquidAmbientShared;
 

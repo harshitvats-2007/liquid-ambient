@@ -144,9 +144,20 @@
 
     showUpdateNotice(info) {
       if (!this.updateBanner || !info || !info.hasUpdate) return;
-      this.updateBanner.innerHTML =
-        `<span>Update <b>v${info.latestVersion}</b> available</span>` +
-        `<a href="${info.url}" target="_blank" rel="noopener noreferrer">Download</a>`;
+      this.updateBanner.textContent = "";
+      const span = document.createElement("span");
+      span.appendChild(document.createTextNode("Update "));
+      const b = document.createElement("b");
+      b.textContent = `v${String(info.latestVersion || "")}`;
+      span.appendChild(b);
+      span.appendChild(document.createTextNode(" available"));
+      const a = document.createElement("a");
+      a.href = /^https?:\/\//i.test(String(info.url || "")) ? info.url : "https://github.com/harshitvats-2007/liquid-ambient/releases/latest";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Download";
+      this.updateBanner.appendChild(span);
+      this.updateBanner.appendChild(a);
       this.updateBanner.classList.remove("la-hidden");
     }
 
@@ -202,10 +213,32 @@
     updateStats(info) {
       if (!this.statsEl || this.statsEl.classList.contains("la-hidden")) return;
       const scaleVal = getComputedStyle(document.documentElement).getPropertyValue("--la-video-scale").trim() || "1";
-      this.statsEl.innerHTML =
-        `FPS: <b>${info.fps.toFixed(1)}</b> · Draw: <b>${info.drawMs.toFixed(2)}ms</b> · <b>${info.mode.toUpperCase()}</b><br>` +
-        `IOR: <b>${info.ior.toFixed(2)}</b> · Layout: <b>${info.opticalMode}</b> · Scale: <b>${Number(scaleVal).toFixed(2)}x</b><br>` +
-        `Bars T/B: <b>${Math.round(info.crop.top * 100)}/${Math.round(info.crop.bottom * 100)}%</b> · L/R: <b>${Math.round(info.crop.left * 100)}/${Math.round(info.crop.right * 100)}%</b>`;
+      const makeLine = (parts) => {
+        const line = document.createElement("div");
+        parts.forEach(([label, val], idx) => {
+          if (idx > 0) line.appendChild(document.createTextNode(" · "));
+          if (label) line.appendChild(document.createTextNode(`${label}: `));
+          const b = document.createElement("b");
+          b.textContent = val;
+          line.appendChild(b);
+        });
+        return line;
+      };
+      this.statsEl.textContent = "";
+      this.statsEl.appendChild(makeLine([
+        ["FPS", info.fps.toFixed(1)],
+        ["Draw", `${info.drawMs.toFixed(2)}ms`],
+        ["", info.mode.toUpperCase()]
+      ]));
+      this.statsEl.appendChild(makeLine([
+        ["IOR", info.ior.toFixed(2)],
+        ["Layout", String(info.opticalMode)],
+        ["Scale", `${Number(scaleVal).toFixed(2)}x`]
+      ]));
+      this.statsEl.appendChild(makeLine([
+        ["Bars T/B", `${Math.round(info.crop.top * 100)}/${Math.round(info.crop.bottom * 100)}%`],
+        ["L/R", `${Math.round(info.crop.left * 100)}/${Math.round(info.crop.right * 100)}%`]
+      ]));
     }
 
     toast(msg) {
@@ -229,14 +262,19 @@
       const s = this.getSettings();
       const row = document.createElement("div");
       row.className = "la-row la-row-inline";
-      row.innerHTML = `
-        <span>${label}</span>
-        <label class="la-switch">
-          <input type="checkbox" ${s[key] ? "checked" : ""}>
-          <span class="la-switch-track"></span>
-        </label>
-      `;
-      const input = row.querySelector("input");
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = label;
+      const switchLabel = document.createElement("label");
+      switchLabel.className = "la-switch";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = Boolean(s[key]);
+      const track = document.createElement("span");
+      track.className = "la-switch-track";
+      switchLabel.appendChild(input);
+      switchLabel.appendChild(track);
+      row.appendChild(labelSpan);
+      row.appendChild(switchLabel);
       input.addEventListener("change", () => {
         this.updateSettings({ [key]: input.checked });
         this.syncHeader();
@@ -248,16 +286,24 @@
       const s = this.getSettings();
       const row = document.createElement("div");
       row.className = "la-row";
-      const valText = fmt ? fmt(s[key]) : String(s[key]);
-      row.innerHTML = `
-        <div class="la-row-head">
-          <span>${label}</span>
-          <span class="la-val">${valText}</span>
-        </div>
-        <input class="la-slider" type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}">
-      `;
-      const input = row.querySelector("input");
-      const valEl = row.querySelector(".la-val");
+      const head = document.createElement("div");
+      head.className = "la-row-head";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = label;
+      const valEl = document.createElement("span");
+      valEl.className = "la-val";
+      valEl.textContent = fmt ? fmt(s[key]) : String(s[key]);
+      head.appendChild(labelSpan);
+      head.appendChild(valEl);
+      const input = document.createElement("input");
+      input.className = "la-slider";
+      input.type = "range";
+      input.min = String(min);
+      input.max = String(max);
+      input.step = String(step);
+      input.value = String(s[key]);
+      row.appendChild(head);
+      row.appendChild(input);
       input.addEventListener("input", () => {
         const v = Number(input.value);
         valEl.textContent = fmt ? fmt(v) : String(v);
@@ -370,7 +416,16 @@
         const pinned = ch && s.channelPresets ? s.channelPresets[ch] : "";
         const chRow = document.createElement("div");
         chRow.className = "la-row";
-        chRow.innerHTML = `<div class="la-row-head"><span>Channel</span><span class="la-val">${ch || "Open a video"}</span></div>`;
+        const chHead = document.createElement("div");
+        chHead.className = "la-row-head";
+        const chLabel = document.createElement("span");
+        chLabel.textContent = "Channel";
+        const chVal = document.createElement("span");
+        chVal.className = "la-val";
+        chVal.textContent = ch || "Open a video";
+        chHead.appendChild(chLabel);
+        chHead.appendChild(chVal);
+        chRow.appendChild(chHead);
         if (ch) {
           const btnWrap = document.createElement("div");
           btnWrap.style.display = "flex";
